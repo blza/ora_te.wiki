@@ -130,7 +130,7 @@ CLOB SUBSTITUTE(A_STRING IN CLOB,
 ```
 if we are to work with named placeholders and placeholder-value pairs.
 
-Converting previous example to direct calls well result in:
+Converting previous example to direct calls will result in:
 ```plsql
 begin
   dbms_output.put_line( pk_te.substitue( '$1-$2-$3 $1-$2-$4', pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
@@ -154,8 +154,8 @@ as a result
 **NB: Same rule applies. If the placeholder is present in template expression, but is missing from `p` or `m` it will be replaced with empty string**
 
 ## Deciding between compiled ty_te and direct call
-Profiling results show that it's cost effective to use compiled instances of `ty_te` if you plan to reuse them 3 and more times during one invocation of PL/SQL logic.
+Profiling shows that it's cost effective to use compiled instances of `ty_te` if you plan to reuse them 3 and more times during one invocation of PL/SQL logic.
 
-Consider using compiled instances of ty_te for some kind of template expressions caching mechanism if you are to implement one.
+Consider using compiled instances of `ty_te` for some kind of template expressions caching mechanism if you are to implement one.
 
 
