@@ -7,21 +7,23 @@ So say we can have varchar2 value `'String with {$template}'` and with the help 
 The easiest way to understand how to work with ora_te is by working through an example code.
 ```plsql
 declare
-  v_te1 ty_te;
-  v_te2 ty_te;
+  v_te_num ty_te;
+  v_te_name ty_te;
   procedure print( a in varchar2 ) as 
   begin
     dbms_output.put_line( a );
   end;
 begin
   -- working with compiled versions of template expressions
-  v_te1 := ty_te.compile_numbered( '$1-$2-$3 $1-$2-$4' );
-  v_te2 := ty_te.compile_named( 'I''ve been {$what} you {$when}.' );
-  print( pk_te.substitute( v_te1, pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
-  print( pk_te.substitute( v_te1, pk_te.p( 'Be', 'bapa', 'lupa', 'baby' ) ) );
+
+  v_te_num := ty_te.compile_numbered( '$1-$2-$3 $1-$2-$4' );
+  print( pk_te.substitute( v_te_num, pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
+  print( pk_te.substitute( v_te_num, pk_te.p( 'Be', 'bapa', 'lupa', 'baby' ) ) );
+
+  v_te_name := ty_te.compile_named( 'I''ve been {$what} you {$when}.' );
   print( 
     pk_te.substitute( 
-      v_te2, pk_te.m(
+      v_te_name, pk_te.m(
         pk_te.p( 'what', 'missing' )
         , pk_te.p( 'when', 'lately' ) 
       ) 
@@ -29,13 +31,15 @@ begin
   );
   print( 
     pk_te.substitute( 
-      v_te2, pk_te.m(
+      v_te_name, pk_te.m(
         pk_te.p( 'what', 'dreaming of')
         , pk_te.p( 'when', 'at night' ) 
       ) 
     )  
   );
+
   -- substitution through direct calls of pk_te.substitute functions
+
   print( pk_te.substitute( '$1-$2-$3 $1-$2-$4', pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
   print( 
     pk_te.substitute( 
