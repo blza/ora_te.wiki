@@ -1,5 +1,5 @@
 # What is ora_te?
-ora_te is a simple PL/SQL project consisting of one UDT (`ty_te`) and a package (`pk_te`) that together or separately enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in PHP.
+ora_te is a simple PL/SQL project consisting of UDTs and a package that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in PHP.
 
 So say we can have varchar2 value `'String with {$template}'` and with the help of ora_te we can substitute a value `'marvelous template'` instead of placeholder resulting in a new value `'String with marvelous template'`.
 
@@ -17,35 +17,35 @@ begin
   -- working with compiled versions of template expressions
 
   v_te_num := ty_te.compile_numbered( '$1-$2-$3 $1-$2-$4' );
-  print( pk_te.substitute( v_te_num, pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
-  print( pk_te.substitute( v_te_num, pk_te.p( 'Be', 'bapa', 'lupa', 'baby' ) ) );
+  print( pk_te.substitute( v_te_num, ty_p( 'Ob', 'la', 'di', 'dah' ) ) );
+  print( pk_te.substitute( v_te_num, ty_p( 'Be', 'bapa', 'lupa', 'baby' ) ) );
 
   v_te_name := ty_te.compile_named( 'I''ve been {$what} you {$when}.' );
   print( 
     pk_te.substitute( 
-      v_te_name, pk_te.m(
-        pk_te.p( 'what', 'missing' )
-        , pk_te.p( 'when', 'lately' ) 
+      v_te_name, ty_m(
+        ty_p( 'what', 'missing' )
+        , ty_p( 'when', 'lately' ) 
       ) 
     )  
   );
   print( 
     pk_te.substitute( 
-      v_te_name, pk_te.m(
-        pk_te.p( 'what', 'dreaming of')
-        , pk_te.p( 'when', 'at night' ) 
+      v_te_name, ty_m(
+        ty_p( 'what', 'dreaming of')
+        , ty_p( 'when', 'at night' ) 
       ) 
     )  
   );
 
   -- substitution through direct calls of pk_te.substitute functions
 
-  print( pk_te.substitute( '$1-$2-$3 $1-$2-$4', pk_te.p( 'Ob', 'la', 'di', 'dah' ) ) );
+  print( pk_te.substitute( '$1-$2-$3 $1-$2-$4', ty_p( 'Ob', 'la', 'di', 'dah' ) ) );
   print( 
     pk_te.substitute( 
-      'I''ve been {$what} you {$when}.', pk_te.m(
-        pk_te.p( 'what', 'missing' )
-        , pk_te.p( 'when', 'lately' ) 
+      'I''ve been {$what} you {$when}.', ty_m(
+        ty_p( 'what', 'missing' )
+        , ty_p( 'when', 'lately' ) 
       ) 
     )  
   );
@@ -115,24 +115,24 @@ CLOB SUBSTITUTE(A_STRING IN CLOB,
 ```
 if we are to work with named placeholders.
 
-## What are those pk_te.p and pk_te.m you are passing to substitute functions?
-###pk_te.p
-`pk_te.p` is a kind of syntactic sugar for substituting numbered parameters instead of placeholders. So first elements is substituted instead of `$1` placeholder, second instead of `$2` and so on. 
+## What are those ty_p and ty_m you are passing to substitute functions?
+###ty_p
+`ty_p` is a kind of syntactic sugar for substituting numbered parameters instead of placeholders. So first elements is substituted instead of `$1` placeholder, second instead of `$2` and so on. 
 
-Formally `pk_te.p` is defined as a `table of varchar2`.
+Formally `ty_p` is an SQL-level UDT defined as a `table of clob`.
 
-*Passing `pk_te.p` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for numbered placeholders. Otherwise `pk_te.substitute` will throw an exception.*
+*Passing `ty_p` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for numbered placeholders. Otherwise `pk_te.substitute` will throw an exception.*
 
-###pk_te.m
-`pk_te.m` is a kind of syntactic sugar for substituting named parameters instead of placeholders in key-value manner. 
+###ty_m
+`ty_m` is a kind of syntactic sugar for substituting named parameters instead of placeholders in key-value manner. 
 
-Formally `pk_te.m` is a `table of p` so we can easily define key-value pairs:
+Formally `ty_m` is an SQL-level UDT defined as `table of ty_p` so we can easily define key-value pairs:
 ```plsql
-pk_te.m( pk_te.p( 'key1', 'value1' ), pk_te.p( 'key2', 'value2' ), ... )
+ty_m( ty_p( 'key1', 'value1' ), ty_p( 'key2', 'value2' ), ... )
 ```
 So `value1` is substituted instead of `{$key1}` placeholder and so on. 
 
-*Passing `pk_te.m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception.*
+*Passing `ty_m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception.*
 
 **NB: If the placeholder is present in template expression, but is missing from `p` or `m` it will be replaced with empty string**
 
@@ -151,14 +151,14 @@ Profiling shows that it's cost effective to use compiled instances of `ty_te` if
 Consider using compiled instances of `ty_te` for some kind of template expressions caching mechanism if you are to implement one.
 
 ## Adding more sugar
-By creating synonym for pk_te, you can add even more syntactic sugar to your code
+By creating synonyms for ty_p and ty_m, you can add even more syntactic sugar to your code
 ```plsql
-v_clob := te.substitute( 
+v_clob := pk_te.substitute( 
   v_te
-  , te.m( 
-    te.p( 'key1', 'value1' )
-    , te.p( 'key2', 'value2' )
-    , te.p( 'key3', 'value3' )
+  , m( 
+    p( 'key1', 'value1' )
+    , p( 'key2', 'value2' )
+    , p( 'key3', 'value3' )
   )
 );
 ```
