@@ -145,6 +145,17 @@ You can use any characters or strings to denote the beginning and the end of pla
 
 You can provide denotation strings when calling `ty_te.compile_...` functions or `pk_te.substitute` functions.
 
+## Invocation from SQL statements
+As ty_p, ty_m and ty_te are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
+```sql
+with o as (
+  select ty_te.compile_numbered( '$1 $2, i''m #$3!' ) te from dual
+)
+select pk_te.substitute( o.te, ty_p( 'Hi', 'there', rownum ) )
+from all_objects, o
+where rownum < 10
+```
+
 ## Deciding between compiled ty_te and direct call
 Profiling shows that it's cost effective to use compiled instances of `ty_te` if you plan to reuse them 3 and more times during one invocation of PL/SQL logic.
 
