@@ -174,7 +174,7 @@ create or replace package body pk_tst as
   end;
 end;
 ```
-If using such technique remember that package level variables eat PGA.
+If you use this technique remember that package level variables eat PGA.
 
 ## Adding more sugar
 By creating synonyms for ty_p and ty_m, you can add even more syntactic sugar to your code
