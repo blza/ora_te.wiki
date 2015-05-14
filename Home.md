@@ -161,6 +161,20 @@ Profiling shows that it's cost effective to use compiled instances of `ty_te` if
 
 Consider using compiled instances of `ty_te` for some kind of template expressions caching mechanism if you are to implement one.
 
+There's a way to efficiently reuse compiled template expression inside PL/SQL packages with the help of package level variables and without compromising readability.
+```plsql
+create or replace package body pk_tst as
+  g_te ty_te;
+  procedure efficient_reuse_of_te as 
+  begin
+    if g_te is null then
+      g_te := ty_te.compile_numbered( 'Your large template $1' );
+    end if;
+    pk_te.substitute( g_te, ty_p( 'here' ) );
+  end;
+end;
+```
+
 ## Adding more sugar
 By creating synonyms for ty_p and ty_m, you can add even more syntactic sugar to your code
 ```plsql
