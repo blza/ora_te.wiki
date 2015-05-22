@@ -3,7 +3,7 @@
 
 So say we can have varchar2 value `'String with {$template}'` and with the help of ora_te we can substitute a value `'marvelous template'` instead of placeholder resulting in a new value `'String with marvelous template'`.
 
-You might wonder, how replacing one substring with another will help you to do your job. Keep watching and the magic will reveal itself.
+You might wonder, how replacing one substring with another will help you to get your job done. Keep reading and the magic will reveal itself.
 
 #Working through example code
 The easiest way to understand how to work with ora_te is by working through an example code.
