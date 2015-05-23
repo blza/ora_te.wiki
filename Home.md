@@ -1,3 +1,20 @@
+Contents
+- [What is ora_te?](https://github.com/blza/ora_te/wiki#What-is-ora_te)
+- [Working through example code](https://github.com/blza/ora_te/wiki#Working-through-example-code)
+  - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#Two-types-of-placeholders-)
+  - [Two ways to work with template expressions](https://github.com/blza/ora_te/wiki#Two-ways-to-work-with-template-expressions)
+    - [Working with compiled template expressions](https://github.com/blza/ora_te/wiki#Working-with-compiled-template-expressions)
+    - [Using direct calls to pk_te.substitute functions](https://github.com/blza/ora_te/wiki#Using-direct-calls-to-pk_te.substitute-functions)
+  - [Wrapping substitution values with `ty_p` and `ty_m`](https://github.com/blza/ora_te/wiki#Wrapping-substitution-values-with-ty_p-and-ty_m)
+  - [Working with loop structures](https://github.com/blza/ora_te/wiki#Working-with-loop-structures)
+    - [Loop construct](https://github.com/blza/ora_te/wiki#Loop-construct)
+- [What else should you know?](https://github.com/blza/ora_te/wiki#What-else-should-you-know)
+  - [Nested loops are supported](https://github.com/blza/ora_te/wiki#Nested-loops-are-supported)
+  - [Denotation of placeholders](https://github.com/blza/ora_te/wiki#Denotation-of-placeholders)
+  - [Invocation from SQL statements](https://github.com/blza/ora_te/wiki#Invocation-from-SQL-statements)
+  - [Deciding between compiled ty_te and direct call](https://github.com/blza/ora_te/wiki#Deciding-between-compiled-ty_te-and-direct-call)
+  - [Adding more sugar](https://github.com/blza/ora_te/wiki#Adding-more-sugar)
+
 # What is ora_te?
 `ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in PHP.
 
@@ -263,8 +280,8 @@ All parts are optional (as denoted by enclosing in `[``]`).
 _Notice that loop structure for 2nd cursor in the above example is compiled for numbered placeholders. That was archived by setting `<type_of_placeholder>` option to `n.`_
 
 # What else should you know?
-##Loops can be nested 
-So the following template expression can be appropriately processed
+## Nested loops are supported
+Loops can be nested so the following template expression can be appropriately processed
 ```
 update {$table_name}
 set {%1%{$column_name} = -{$column_name}  /* all columns: {%1%{$column_name}%, %} */%, %} 
