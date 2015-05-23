@@ -4,7 +4,7 @@ Contents
   - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#two-types-of-placeholders)
   - [Two ways to work with template expressions](https://github.com/blza/ora_te/wiki#two-ways-to-work-with-template-expressions)
     - [Working with compiled template expressions](https://github.com/blza/ora_te/wiki#working-with-compiled-template-expressions)
-    - [Using direct calls to pk_te.substitute functions](https://github.com/blza/ora_te/wiki#using-direct-calls-to-pk_te.substitute-functions)
+    - [Using direct calls to pk_te.substitute functions](https://github.com/blza/ora_te/wiki#using-direct-calls-to-pk_tesubstitute-functions)
   - [Wrapping substitution values with `ty_p` and `ty_m`](https://github.com/blza/ora_te/wiki#wrapping-substitution-values-with-ty_p-and-ty_m)
   - [Working with loop structures](https://github.com/blza/ora_te/wiki#working-with-loop-structures)
     - [Loop construct](https://github.com/blza/ora_te/wiki#loop-construct)
