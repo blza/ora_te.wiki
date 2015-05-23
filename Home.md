@@ -1,5 +1,6 @@
 Contents
 - [What is ora_te?](https://github.com/blza/ora_te/wiki#what-is-ora_te)
+- [Installation]((https://github.com/blza/ora_te/wiki#installation)
 - [Working through example code](https://github.com/blza/ora_te/wiki#working-through-example-code)
   - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#two-types-of-placeholders)
   - [Two ways to work with template expressions](https://github.com/blza/ora_te/wiki#two-ways-to-work-with-template-expressions)
@@ -20,7 +21,12 @@ Contents
 
 So say we can have varchar2 value `'String with {$template}'` and with the help of ora_te we can substitute a value `'marvelous template'` instead of placeholder resulting in a new value `'String with marvelous template'`.
 
-You might wonder, how replacing one substring with another will help you to get your job done. Keep reading and the magic will reveal itself.
+You might wonder, how replacing one substring with another will help you to get your job done. Keep reading and the magic will reveal itself. But first let's talk about installation.
+
+# Installation
+Just download all files and run deploy_te.sql from the root directory.
+
+UDTs and the packages are self contained, no additional dependencies. Only one sequence is created during deployment. You only have to have Resource role to deploy ora_te.
 
 #Working through example code
 The easiest way to understand how to work with ora_te is by working through an example code.
