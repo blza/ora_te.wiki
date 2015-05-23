@@ -1,6 +1,6 @@
 Contents
 - [What is ora_te?](https://github.com/blza/ora_te/wiki#what-is-ora_te)
-- [Installation]((https://github.com/blza/ora_te/wiki#installation)
+- [Installation](https://github.com/blza/ora_te/wiki#installation)
 - [Working through example code](https://github.com/blza/ora_te/wiki#working-through-example-code)
   - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#two-types-of-placeholders)
   - [Two ways to work with template expressions](https://github.com/blza/ora_te/wiki#two-ways-to-work-with-template-expressions)
