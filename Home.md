@@ -1,7 +1,7 @@
 Contents
 - [What is ora_te?](https://github.com/blza/ora_te/wiki#what-is-ora_te)
 - [Working through example code](https://github.com/blza/ora_te/wiki#working-through-example-code)
-  - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#two-types-of-placeholders-)
+  - [Two types of placeholders ](https://github.com/blza/ora_te/wiki#two-types-of-placeholders)
   - [Two ways to work with template expressions](https://github.com/blza/ora_te/wiki#two-ways-to-work-with-template-expressions)
     - [Working with compiled template expressions](https://github.com/blza/ora_te/wiki#working-with-compiled-template-expressions)
     - [Using direct calls to pk_te.substitute functions](https://github.com/blza/ora_te/wiki#using-direct-calls-to-pk_te.substitute-functions)
