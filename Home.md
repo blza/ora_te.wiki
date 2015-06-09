@@ -338,12 +338,12 @@ where {%1%{$column_name} <> 0% or %}
 /* {%2%$1%-|n%} */
 ``` 
 
-> Also you can provide different values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings.
+_Also you can provide different values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
 
-You can provide denotation strings when calling `ty_te.compile_...` functions or `pk_te.substitute` functions.
+_You can provide denotation strings when calling `ty_te.compile_...` functions or `pk_te.substitute` functions._
 
 ## Invocation from SQL statements
-As ty_p, ty_m and ty_te are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
+As `ty_p`, `ty_m` and `ty_te` are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
 ```sql
 with o as (
   select ty_te.compile_numbered( '$1 $2, i''m #$3!' ) te from dual
