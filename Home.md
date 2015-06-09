@@ -60,16 +60,16 @@ Let's break this example step by step.
 
 1. First we declare a variable of type `ty_te`.
 2. Then we instantiate it using static function of it's own type `compile_numbered`, passing the string with numbered placeholders. During the call of `compile_numbered` given string is parsed and stored in the inner structures of `ty_te` instance ensuring that found placeholders can be effectively replaced with actual values later.
-3. Next we substitute actual values contained in build on the fly instance of `ty_p` instead of placeholders calling `pk_te.subsitute` function.
+3. Next we substitute actual values contained in build on the fly instance of `ty_p` calling `pk_te.subsitute` function.
 
 Pretty easy.
 
 This example exposes the general pattern of working with `ora_te`.
 
-1. First complile (parse) string with placeholders to obtain an instance of `ty_te`.
+1. First compile (parse) string with placeholders to obtain an instance of `ty_te`.
 2. To substitute actual values call `pk_te.substitue` function providing compiled `ty_te` and desired values packed into helper structure.
 
-Helper stucture `ty_p` is defined as `table of clob` so it's just a syntactic sugar to neatly pack values into kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
+Helper structure `ty_p` is defined as `table of clob` so it's just a syntactic sugar to neatly pack values into kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
 
 > Note that numbered placeholders always start with 1, not 0.
 
@@ -123,7 +123,7 @@ end;
 
 The general usage pattern stays the same. But notice that we've used `compile_named` static function to obtain the instance of `ty_te`. Plus we used a combination of two helper objects: `ty_m` and `ty_p`. 
 
-Helper stucture `ty_m` is defined as `table of ty_p`. Using them together we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and the value, while `ty_m` contains the collection of such key-value pairs.
+Helper structure `ty_m` is defined as `table of ty_p`. Using them together we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and the value, while `ty_m` contains the collection of such key-value pairs.
 
 ## Skipping compilation
 
@@ -175,7 +175,7 @@ static function compile_named( a_template_string in clob
 
 These functions return the instance of  ty_te  with internal representation of parsed template expression that consists of string parts and placeholders that can be efficiently replaced with desired values later. 
 
-_If no placeholders were found in string (ones we are haunting for) just a string wrapped in ty_te instance is returned._
+_If no placeholders were found in string (ones we are haunting for) just a string wrapped in `ty_te` instance is returned._
 
 ### Denotation of placeholders
 Note `A_PH_START` and `A_PH_END` arguments. With the help of them you can replace default placeholder apperience.
@@ -186,7 +186,7 @@ _You can only use empty string for `a_ph_end` when compiling or substituting num
 
 ## Substituting values
 
-In order to substitute actual values instead of placeholders you should call one of the overriden `substitute` functions from `pk_te` package.
+In order to substitute actual values instead of placeholders you should call one of the overridden `substitute` functions from `pk_te` package.
 
 ```plsql
 function substitute( a_te in ty_te, a_numbered_replacements ty_p
