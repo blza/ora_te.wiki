@@ -123,7 +123,7 @@ end;
 
 The general usage pattern stays the same. But notice that we've used `compile_named` static function to obtain the instance of `ty_te`. Plus we used a combination of two helper objects: `ty_m` and `ty_p`. 
 
-Helper structure `ty_m` is defined as `table of ty_p`. Using them together we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and the value, while `ty_m` contains the collection of such key-value pairs.
+Helper structure `ty_m` is defined as `table of ty_p`. Using `ty_p` and `ty_m` we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and the value, while `ty_m` contains the collection of such key-value pairs.
 
 ## Skipping compilation
 
