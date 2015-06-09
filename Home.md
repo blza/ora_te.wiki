@@ -73,7 +73,7 @@ Helper stucture `ty_p` is defined as `table of clob` so it's just a syntactic su
 
 > Note that numbered placeholders always start with 1, not 0.
 
-## Using named placehodlers
+## Using named placeholders
 
 As numbered placeholders bear little meaning they make it hard to decipher the original intent of the developer. Looking at the string
 ```plsql
