@@ -204,7 +204,7 @@ Note that functions that accept string with placeholders also accept optional `a
 
 _Also remeber, that passing `ty_p` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for numbered placeholders. Otherwise `pk_te.substitute` will throw an exception. Also passing `ty_m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception._
 
-_The general rule is if the placeholder is present in template expression, but is missing from `p` or `m` it will be replaced with empty string._
+_The general rule is if the placeholder is present in template expression, but is missing from `ty_p` or `ty_m` instances it will be replaced with empty string._
 
 ## Working with loop structures
 You may noticed `A_LOOP_PH_BEGIN VARCHAR2 := '{%', A_LOOP_PH_BODY VARCHAR2 := '%', A_LOOP_PH_END VARCHAR2 := '%}'` parameters in signature of `ty_te.compile_...` functions and some refcur parameters in `pk_te.substitue` functions. Now it's time to learn their meaning.
