@@ -180,7 +180,7 @@ _If no placeholders were found in string (ones we are haunting for) just a strin
 ### Denotation of placeholders
 Note `A_PH_START` and `A_PH_END` arguments. With the help of them you can alter default placeholder apperience.
 
-_You can use almost any characters or strings to denote the beginning and the end of placeholder, so say instead of `$` we could use `?` resulting in `'I have ?1 today'` or `{{` and `}}` for named placeholders resulting in `'I have {{what}} today'`._
+You can use almost any characters or strings to denote the beginning and the end of placeholder, so say instead of `$` we could use `?` resulting in `'I have ?1 today'` or `{{` and `}}` for named placeholders resulting in `'I have {{what}} today'`.
 
 There though some restrictions on values to be used as `a_ph_start` and `a_ph_end`:
 
@@ -297,7 +297,7 @@ This example exposes almost all functionality of working with loop structures. F
 
 `{%`, `%`, `%}` come from `A_LOOP_PH_BEGIN`, `A_LOOP_PH_BODY`, `LOOP_PH_END` VARCHAR2 parameters in signature of `ty_te.compile_...`. They denote the beginning of loop structure, the string that encloses internal template expression and the end of loop structure.
 
-_Also you can provide your own values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
+_You can provide your own values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
 
 ####`<outer_loop_number>`
 You can define arbitrary number of loop structures within template expression but each of them can refer only to 9 "outer loops". Those "outer loop number" just selects one of 9 cursors to take substitution values from. And these cursors are passed as an optional arguments to versions of `pk_te.substitute` functions. 
