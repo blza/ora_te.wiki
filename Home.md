@@ -17,11 +17,11 @@ Contents
   - [Adding more sugar](https://github.com/blza/ora_te/wiki#adding-more-sugar)
 
 # What is ora_te?
-`ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does say in PHP.
+`ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in languages like PHP.
 
 So we can have varchar2 value `'String with {$template}'` and with the help of ora_te we can substitute a value `'marvelous template'` instead of placeholder resulting in a new value `'String with marvelous template'`.
 
-You might wonder, how replacing one substring with another will help you to get your job done. Keep reading and the magic will reveal itself. But first there's a short talk about installation.
+You might wonder, how replacing one substring with another will help you getting your job done. Keep reading and the magic will reveal itself. But first there's a short talk about installation.
 
 # Installation
 Just download all files and run deploy_te.sql from the root directory.
@@ -30,13 +30,13 @@ UDTs and the packages are self contained, no additional dependencies. Only one s
 
 #Using `ora_te`
 
-The general idea behind template engines is providing an elegant way to substitute variable contents instead of placeholders in strings.
+The general idea behind template engines is providing an elegant way to substitute variable contents instead of placeholders in string variables and literals.
 
-Let's see how that can be done with `ora_te`
+Let's see how that can be done with `ora_te`.
 
 ## Using numbered placeholders
 
-Sometime it's convenient to use numbered placeholders (like `$1`, `$2` and so on) in strings. They occupy little space on screen, but don't bear any particular meaning. The meaning of each placeholder can only be infered from contex. Consider the following string
+Sometime it's convenient to use numbered placeholders (like `$1`, `$2` and so on) in strings. They occupy little space on screen, but don't bear any particular meaning. The meaning of each placeholder can only be infered from a contex. Consider the following string
 ```plsql
 'truncate table $1.$2@$3'
 ```
@@ -58,24 +58,24 @@ As expected we will get `truncate table hr.employee@superdome` in the DBMS_OUTPU
 
 Let's break this example step by step.
 
-1. First we declare a variable of type `ty_te`.
+1. First we declare a variable of type `ty_te`. Nothing special here.
 2. Then we instantiate it using static function of it's own type `compile_numbered`, passing the string with numbered placeholders. During the call of `compile_numbered` given string is parsed and stored in the inner structures of `ty_te` instance ensuring that found placeholders can be effectively replaced with actual values later.
-3. Next we substitute actual values contained in build on the fly instance of `ty_p` calling `pk_te.subsitute` function.
+3. Next we substitute actual values contained in the build on the fly instance of `ty_p` calling `pk_te.subsitute` function.
 
 Pretty easy.
 
 This example exposes the general pattern of working with `ora_te`.
 
 1. First compile (parse) string with placeholders to obtain an instance of `ty_te`.
-2. To substitute actual values call `pk_te.substitue` function providing compiled `ty_te` and desired values packed into helper structure.
+2. To substitute actual values call `pk_te.substitue` function providing compiled `ty_te` and desired values packed into a helper structure.
 
-Helper structure `ty_p` is defined as `table of clob` so it's just a syntactic sugar to neatly pack values into kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
+Helper structure `ty_p` is defined as `table of clob` so it's just a syntactic sugar helping us neatly pack values into kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
 
 > Note that numbered placeholders always start with 1, not 0.
 
 ## Using named placeholders
 
-As numbered placeholders bear little meaning they make it hard to decipher the original intent of the developer. Looking at the string
+As numbered placeholders bear little meaning they make it hard to decipher the original intent of the code author. Looking at the string
 ```plsql
 'select *
 from $1employee a
@@ -123,7 +123,7 @@ end;
 
 The general usage pattern stays the same. But notice that we've used `compile_named` static function to obtain the instance of `ty_te`. Plus we used a combination of two helper objects: `ty_m` and `ty_p`. 
 
-Helper structure `ty_m` is defined as `table of ty_p`. Using `ty_p` and `ty_m` we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and the value, while `ty_m` contains the collection of such key-value pairs.
+Helper structure `ty_m` is defined as `table of ty_p`. Using `ty_p` and `ty_m` we can pack values to be substituted into a kind of associative map. This time `ty_p` just packs a key (a placeholder name) and a value, while `ty_m` contains the collection of such key-value pairs.
 
 ## Skipping compilation
 
@@ -173,16 +173,19 @@ static function compile_named( a_template_string in clob
       , a_loop_ph_begin varchar2 := '{%', a_loop_ph_body varchar2 := '%', a_loop_ph_end varchar2 := '%}' ) return ty_te
 ```
 
-These functions return the instance of  ty_te  with internal representation of parsed template expression that consists of string parts and placeholders that can be efficiently replaced with desired values later. 
+These functions return the instance of `ty_te`  with internal representation of parsed template expression that consists of string parts and placeholders that can be efficiently replaced with desired values later. 
 
 _If no placeholders were found in string (ones we are haunting for) just a string wrapped in `ty_te` instance is returned._
 
 ### Denotation of placeholders
-Note `A_PH_START` and `A_PH_END` arguments. With the help of them you can replace default placeholder apperience.
+Note `A_PH_START` and `A_PH_END` arguments. With the help of them you can alter default placeholder apperience.
 
-_You can use any characters or strings to denote the beginning and the end of placeholder, so say instead of `$` we could use `?` resulting in `'I have ?1 today'` or `{{` and `}}` for named placeholders resulting in `'I have {{what}} today'`._
+_You can use almost any characters or strings to denote the beginning and the end of placeholder, so say instead of `$` we could use `?` resulting in `'I have ?1 today'` or `{{` and `}}` for named placeholders resulting in `'I have {{what}} today'`._
 
-_You can only use empty string for `a_ph_end` when compiling or substituting numbered placeholders. In all other cases usage of empty `a_ph_start`, `a_ph_end` will result in exception!_
+There though some restrictions on values to be used as `a_ph_start` and `a_ph_end`:
+
+1. `a_ph_start` and `a_ph_end` may not be equal to each other. Otherwise `compile_...` functions trow an exception.
+2. You can only use empty string for `a_ph_end` when compiling or substituting numbered placeholders. In all other cases usage of empty `a_ph_start`, `a_ph_end` will result in an exception!
 
 ## Substituting values
 
@@ -202,9 +205,11 @@ function substitute( a_string in clob, a_named_replacements ty_m, a_ph_start in 
 
 Note that functions that accept string with placeholders also accept optional `a_ph_start` and `a_ph_end` arguments, thus making it possible to redefine placeholder apperience.
 
-_Also remeber, that passing `ty_p` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for numbered placeholders. Otherwise `pk_te.substitute` will throw an exception. Also passing `ty_m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception._
+_Also remeber, that passing `ty_p` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for numbered placeholders. Otherwise `pk_te.substitute` will throw an exception._
 
-_The general rule is if the placeholder is present in template expression, but is missing from `ty_p` or `ty_m` instances it will be replaced with empty string._
+_Plus passing `ty_m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception._
+
+**The general rule is if the placeholder is present in template expression, but is missing from `ty_p` or `ty_m` instances it will be replaced with empty string.**
 
 ## Working with loop structures
 You may noticed `A_LOOP_PH_BEGIN VARCHAR2 := '{%', A_LOOP_PH_BODY VARCHAR2 := '%', A_LOOP_PH_END VARCHAR2 := '%}'` parameters in signature of `ty_te.compile_...` functions and some refcur parameters in `pk_te.substitue` functions. Now it's time to learn their meaning.
@@ -283,13 +288,21 @@ when not matched then insert( id_
 -- other loop /* a-b */
 ```
 ###Loop construct
-In this example almost all functionality of working with loop structures is exposed. First of all notice special loop constructs within template expression. They have a form 
+This example exposes almost all functionality of working with loop structures. First of all notice special loop constructs within template expression. They have a form 
 ```
-{%<outer_loop_number>%<loop_internal_template_expression>%<loop_options_string>%}
+{%<outer_loop_number>%<loop_internal_template_expression>%[<loop_options_string>]%}
 ```
-`{%`, `%`, `%}` come from `A_LOOP_PH_BEGIN`, `A_LOOP_PH_BODY`, `LOOP_PH_END VARCHAR2` parameters in signature of `ty_te.compile_...`. They denote the beginning of loop structure, the string that encloses internal template expression and the end of loop structure.
+
+> `[]` denotes optional part.
+
+`{%`, `%`, `%}` come from `A_LOOP_PH_BEGIN`, `A_LOOP_PH_BODY`, `LOOP_PH_END` VARCHAR2 parameters in signature of `ty_te.compile_...`. They denote the beginning of loop structure, the string that encloses internal template expression and the end of loop structure.
+
+_Also you can provide your own values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
+
 ####`<outer_loop_number>`
-You can define variable number of loop structures within template expression but each of them can refer only to 9 "outer loops". Those "outer loop number" just selects one of 9 cursors to take substitution values from. And these cursors are passed as an optional arguments to versions of `pk_te.substitute` functions. **Remember, you can only process loop structures if you are working with compiled versions of template expressions.**
+You can define arbitrary number of loop structures within template expression but each of them can refer only to 9 "outer loops". Those "outer loop number" just selects one of 9 cursors to take substitution values from. And these cursors are passed as an optional arguments to versions of `pk_te.substitute` functions. 
+
+**Remember, you can only process loop structures if you are working with compiled versions of template expressions.**
 
 Those 9 cursor arguments of `pk_te.substitute` functions are of type sys_refcursor. In the PL/SQL code it's convenient to use `select into` statement when obtaining clob value from `pk_te.substitute`. Using it we can define cursor in place instead of declaring variable and opening cursor for some select.
 ```plsql
@@ -322,7 +335,8 @@ By default loop structure inherits the type of placeholders `compile` function i
 ```
 All parts are optional (as denoted by enclosing in `[``]`).
 
-- `<concat_iterations_by>` is a string that is inserted in between each individual cursor iteration substitution. `\r`, `\n`, `\t` are special characters that are replaced with chr(13), chr(10), chr(9) accordingly. 
+- `<concat_iterations_by>` is a string that is inserted in between each individual cursor iteration substitution. So it acts as a second parameter of `listagg` Oracle function.
+> `\r`, `\n`, `\t` are special characters that are replaced with chr(13), chr(10), chr(9) accordingly. 
 - `<type_of_placeholder>` must be either `w` or `n`. `w` tells to search for named placeholders within `<loop_internal_template_expression>`, `n` - for numbered.
 - With `<a_ph_start>`,`<a_ph_end>` you can redefine corresponding `a_ph_start`, `a_ph_end` for `<loop_internal_template_expression>`.
 
@@ -337,10 +351,6 @@ set {%1%{$column_name} = -{$column_name}  /* all columns: {%1%{$column_name}%, %
 where {%1%{$column_name} <> 0% or %}
 /* {%2%$1%-|n%} */
 ``` 
-
-_Also you can provide different values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
-
-_You can provide denotation strings when calling `ty_te.compile_...` functions or `pk_te.substitute` functions._
 
 ## Invocation from SQL statements
 As `ty_p`, `ty_m` and `ty_te` are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
