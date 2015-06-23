@@ -9,7 +9,7 @@ Contents
   - [Obtaining compiled template expressions](https://github.com/blza/ora_te/wiki/Main#obtaining-compiled-template-expressions)
     - [Denotation of placeholders](https://github.com/blza/ora_te/wiki/Main#denotation-of-placeholders)
   - [Substituting values](https://github.com/blza/ora_te/wiki/Main#substituting-values)
-  - [Working with IF constructs](https://github.com/blza/ora_te/wiki/Main#working-with-if-construct)
+  - [Working with IF constructs](https://github.com/blza/ora_te/wiki/Main#working-with-if-constructs)
   - [Working with FOR constructs](https://github.com/blza/ora_te/wiki/Main#working-with-for-constructs)
     - [FOR construct](https://github.com/blza/ora_te/wiki/Main#for-construct)
 - [What else should you know?](https://github.com/blza/ora_te/wiki/Main#what-else-should-you-know)
@@ -17,11 +17,10 @@ Contents
   - [Invocation from SQL statements](https://github.com/blza/ora_te/wiki/Main#invocation-from-sql-statements)
   - [Deciding between compiled ty_te and a direct call](https://github.com/blza/ora_te/wiki/Main#deciding-between-compiled-ty_te-and-a-direct-call)
   - [Adding more sugar](https://github.com/blza/ora_te/wiki/Main#adding-more-sugar)
-  - [Syntax redefinition](https://github.com/blza/ora_te/wiki/Main#syntax-redefinition)
 
-## Changelog
+### Changelog
 The last version brings support for IF constructs and a new syntax for FOR constructs that replaces an old syntax of LOOP structures. If you were using loop structures or just wonder how the old syntax looked like read []().
-Old syntax is not deprecated and can be invoked using [Syntax redefinition](https://github.com/blza/ora_te/wiki#syntax-redefinition).
+Old syntax is not deprecated and can be invoked using [Syntax redefinition](https://github.com/blza/ora_te/wiki/syntax-redefinition).
 
 # What is ora_te?
 `ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in languages like PHP.
