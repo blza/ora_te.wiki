@@ -195,7 +195,7 @@ There though some restrictions on values to be used as `a_ph_start` and `a_ph_en
 1. `a_ph_start` and `a_ph_end` may not be equal to each other. Otherwise `compile_...` functions trow an exception.
 2. You can only use empty string for `a_ph_end` when compiling or substituting numbered placeholders. In all other cases usage of empty `a_ph_start`, `a_ph_end` will result in an exception!
 
-Check out [Syntax redefinition](https://github.com/blza/ora_te/wiki#redefining-syntax) if you prefer using kind of Twig (or Django) syntax for placeholders (`{{palaceholder}}`) instead of default syntax resembling pure PHP templates.
+Check out [Syntax redefinition](https://github.com/blza/ora_te/wiki/Syntax-redefinition) if you prefer using kind of Twig (or Django) syntax for placeholders (`{{palaceholder}}`) instead of default syntax resembling pure PHP templates.
 
 ## Substituting values
 
