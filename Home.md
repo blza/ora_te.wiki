@@ -1,4 +1,5 @@
 Contents
+- [Changelog](https://github.com/blza/ora_te/wiki#changelog)
 - [What is ora_te?](https://github.com/blza/ora_te/wiki#what-is-ora_te)
 - [Installation](https://github.com/blza/ora_te/wiki#installation)
 - [Using `ora_te`](https://github.com/blza/ora_te/wiki#using-ora_te)
@@ -8,13 +9,19 @@ Contents
   - [Obtaining compiled template expressions](https://github.com/blza/ora_te/wiki#obtaining-compiled-template-expressions)
     - [Denotation of placeholders](https://github.com/blza/ora_te/wiki#denotation-of-placeholders)
   - [Substituting values](https://github.com/blza/ora_te/wiki#substituting-values)
-  - [Working with loop structures](https://github.com/blza/ora_te/wiki#working-with-loop-structures)
-    - [Loop construct](https://github.com/blza/ora_te/wiki#loop-construct)
+  - [Working with IF constructs](https://github.com/blza/ora_te/wiki#working-with-if-construct)
+  - [Working with FOR constructs](https://github.com/blza/ora_te/wiki#working-with-for-constructs)
+    - [FOR construct](https://github.com/blza/ora_te/wiki#for-construct)
 - [What else should you know?](https://github.com/blza/ora_te/wiki#what-else-should-you-know)
-  - [Nested loops are supported](https://github.com/blza/ora_te/wiki#nested-loops-are-supported)
+  - [Nested control structures are supported](https://github.com/blza/ora_te/wiki#nested-control-structures-are-supported)
   - [Invocation from SQL statements](https://github.com/blza/ora_te/wiki#invocation-from-sql-statements)
-  - [Deciding between compiled ty_te and direct call](https://github.com/blza/ora_te/wiki#deciding-between-compiled-ty_te-and-direct-call)
+  - [Deciding between compiled ty_te and a direct call](https://github.com/blza/ora_te/wiki#deciding-between-compiled-ty_te-and-a-direct-call)
   - [Adding more sugar](https://github.com/blza/ora_te/wiki#adding-more-sugar)
+  - [Syntax redefinition](https://github.com/blza/ora_te/wiki#syntax-redefinition)
+
+## Changelog
+The last version brings support for IF constructs and a new syntax for FOR constructs that replaces an old syntax of LOOP structures. If you were using loop structures or just wonder how the old syntax looked like read []().
+Old syntax is not deprecated and can be invoked using [Syntax redefinition](https://github.com/blza/ora_te/wiki#syntax-redefinition).
 
 # What is ora_te?
 `ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in languages like PHP.
@@ -69,7 +76,7 @@ This example exposes the general pattern of working with `ora_te`.
 1. First compile (parse) string with placeholders to obtain an instance of `ty_te`.
 2. To substitute actual values call `pk_te.substitue` function providing compiled `ty_te` and desired values packed into a helper structure.
 
-Helper structure `ty_p` is defined as `table of clob` so it's just a syntactic sugar helping us neatly pack values into kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
+Helper structure `ty_p` is defined as `table of clob` so it's just a syntactic sugar helping us neatly pack values into a kind of array. All `$1` placeholders will be replaced with a first element of `ty_p`, all `$2` by a second and so on.
 
 > Note that numbered placeholders always start with 1, not 0.
 
@@ -154,7 +161,7 @@ Compilation is good and efficient when you plan to reuse the same compiled templ
 
 Skipping compilation is good when you want to substitute the values instead of placeholders once in a while.
 
-The drawback of skipping compilation is that direct `pk_te.substitute` calls do not support interpretation of internal loop structures (see [Working with loop structures](https://github.com/blza/ora_te/wiki#working-with-loop-structures)).
+The drawback of skipping compilation is that direct `pk_te.substitute` calls do not support interpretation of internal loop structures (see [Working with FOR constructs](https://github.com/blza/ora_te/wiki#working-with-for-constructs)).
 
 ## Obtaining compiled template expressions
 
@@ -162,15 +169,17 @@ Let's recall how exactly to obtain an instance of compiled template expression.
 
 To get the instance of compiled template expression (UDT `ty_te`) call one of it's static functions
 ```plsql
-static function compile_numbered( a_template_string in clob
+create or replace type ty_te force as object (
+-- ...
+  , static function compile_numbered( a_template_string in clob
       , a_ph_start in varchar2 := '$', a_ph_end in varchar2 := ''
-      , a_loop_ph_begin varchar2 := '{%', a_loop_ph_body varchar2 := '%', a_loop_ph_end varchar2 := '%}' ) return ty_te
-```
-
-```plsql
-static function compile_named( a_template_string in clob
+      , a_constr_ph_begin varchar2 := '{%', a_constr_ph_end varchar2 := '%}' ) return ty_te      
+  
+  , static function compile_named( a_template_string in clob
       , a_ph_start in varchar2 := '{$', a_ph_end in varchar2 := '}'
-      , a_loop_ph_begin varchar2 := '{%', a_loop_ph_body varchar2 := '%', a_loop_ph_end varchar2 := '%}' ) return ty_te
+      , a_constr_ph_begin varchar2 := '{%', a_constr_ph_end varchar2 := '%}' ) return ty_te            
+-- ...
+);
 ```
 
 These functions return the instance of `ty_te`  with internal representation of parsed template expression that consists of string parts and placeholders that can be efficiently replaced with desired values later. 
@@ -186,6 +195,8 @@ There though some restrictions on values to be used as `a_ph_start` and `a_ph_en
 
 1. `a_ph_start` and `a_ph_end` may not be equal to each other. Otherwise `compile_...` functions trow an exception.
 2. You can only use empty string for `a_ph_end` when compiling or substituting numbered placeholders. In all other cases usage of empty `a_ph_start`, `a_ph_end` will result in an exception!
+
+Check out [Syntax redefinition](https://github.com/blza/ora_te/wiki#redefining-syntax) if you prefer using kind of Twig (or Django) syntax for placeholders (`{{palaceholder}}`) instead of default syntax resembling pure PHP templates.
 
 ## Substituting values
 
@@ -209,12 +220,51 @@ _Also remeber, that passing `ty_p` in `pk_te.substitute` function is appropriate
 
 _Plus passing `ty_m` in `pk_te.substitute` function is appropriate only if we are also passing `ty_te` compiled for named placeholders. Otherwise `pk_te.substitute` will throw an exception._
 
-**The general rule is if the placeholder is present in template expression, but is missing from `ty_p` or `ty_m` instances it will be replaced with empty string.**
+**The general rule is if the placeholder is present in template expression, but is missing from `ty_p` or `ty_m` instances it will be replaced with an empty string.**
 
-## Working with loop structures
-You may noticed `A_LOOP_PH_BEGIN VARCHAR2 := '{%', A_LOOP_PH_BODY VARCHAR2 := '%', A_LOOP_PH_END VARCHAR2 := '%}'` parameters in signature of `ty_te.compile_...` functions and some refcur parameters in `pk_te.substitue` functions. Now it's time to learn their meaning.
+## Working with IF constructs
 
-The great power of `ora_te` comes from the ability to use loop structures in template expressions. Here's real world example of using loops.
+You may noticed `a_constr_ph_begin varchar2 := '{%', a_constr_ph_end varchar2 := '%}'` parameters in signature of `ty_te.compile_...` functions and some refcur parameters in `pk_te.substitue` functions. 
+
+Let's start with `a_constr_ph_begin`, `a_constr_ph_end` and the corresponding values `{%`, `%}`. These char sequences are used to denote control structures within template expressions.
+
+> You can provide your own values for `a_const_ph_begin`, `a_const_ph_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to `a_constr_ph_begin` or `a_const_ph_end` plus neither of `a_const_ph_begin` and `a_const_ph_end` can be empty strings.
+
+First control structure to get familiar with is IF construct. It has the following form:
+```
+{% if (<condition>)%}<true_subexpression>[{% else %}<false_subexpression>]{% endif %}
+```
+
+Else part and false_subexpression are optional. 
+
+So here's and example of using IF construct:
+```plsql
+declare
+  v_te ty_te;
+  v_clob clob;
+begin
+  v_te := ty_te.compile_numbered( 
+    q'#select * from {$table_name}{% if ( '{$dblink}' is not null )%}@{$dblink}{% endif %}#'
+  );
+  v_clob := pk_te.substitute( v_te, ty_m( ty_p( 'table_name', 'dummy' ), ty_p( 'dblink', null ) ) );
+  v_clob := pk_te.substitute( v_te, ty_m( ty_p( 'table_name', 'dummy' ), ty_p( 'dblink', 'superdome' ) ) );
+end;
+```
+During the invocation of this anonymous block v_clob will be set to `select * from dummy` at first and then it will be set to `select * from dummy@superdome`.
+
+A condition can have a form of any valid template expression, and it gets evaluated during substitution. Plus it can include any advanced logic that is supported by PL/SQL. For example you could use `regexp_like` function:
+```plsql
+  v_te := ty_te.compile_numbered( 
+    q'#select * from {$table_name}{% if ( regexp_like( '{$dblink}', 'dome' ) )%}@{$dblink}{% endif %}#'
+  );
+```
+
+> You may noticed that IF construct syntax resembles Twig or Django syntax and is actually inspired by Twig.
+
+## Working with FOR constructs
+Now lets look at another contros structure: FOR construct.
+
+The great power of `ora_te` comes from the ability to use loop structures in template expressions. Here's real world example of using loops with FOR constructs.
 ```plsql
 declare
   v_te ty_te;
@@ -222,22 +272,22 @@ declare
   v_join_by varchar2( 30 char ) := 'id_';
   v_dest_tbl varchar2( 30 char ) := 'dummy_test';
 begin
-  v_te := ty_te.compile_named( '
+  v_te := ty_te.compile_named( q'#
 merge into {$dest_table} t1
 using {$tmp_table} t2
 on ( t1.{$join_by} = t2.{$join_by} )
 when matched then
-  update set {%1%t1.{$column_name} = t2.{$column_name}%\r\n  , %}
-delete where t2.status_code = ''D''
+  update set {% for cur:1 | join( '\r\n  , ' ) %}t1.{$column_name} = t2.{$column_name}{% endfor %}
+delete where t2.status_code = 'D'
 when not matched then insert( {$join_by}
-  , {%1%{$column_name}%\r\n  , %}
+  , {% for cur:1 | join( '\r\n  , ' ) %}{$column_name}{% endfor %}
 ) values ( {$seq_name}.nextval
   , t2.{$join_by}
-  , {%1%t2.{$column_name}%\r\n  , %}
+  , {% for cur:1 | join( '\r\n  , ' ) %}t2.{$column_name}{% endfor %}
 ) 
-where t2.status_code <> ''D''
--- other loop /* {%2%$1%-|n%} */
-' );
+where t2.status_code <> 'D'
+-- other loop /* {% for cur:2 | join( '-' ) | n %}$1{% endfor %} */
+#' );
   select pk_te.substitute( 
       v_te
       , ty_m( 
@@ -287,24 +337,18 @@ when not matched then insert( id_
 ) 
 -- other loop /* a-b */
 ```
-###Loop construct
-This example exposes almost all functionality of working with loop structures. First of all notice special loop constructs within template expression. They have a form 
+###FOR construct
+This example exposes almost all functionality of working with FOR constructs. They have the following form:
 ```
-{%<outer_loop_number>%<loop_internal_template_expression>%[<loop_options_string>]%}
+{% for cur:<cursor_number> [| <filter1> [| <filter2> ... ]] %}<inner_template_expression>{% endfor %}
 ```
 
-> `[]` denotes optional part.
+####`<cursor_number>`
+You can define arbitrary number of FOR constructs within template expression but each of them can refer only to 9 cursors by using cursor number. Those cursor numbers just select one of 9 cursors to take substitution values from. And these cursors are passed as an optional arguments to `pk_te.substitute` functions. 
 
-`{%`, `%`, `%}` come from `A_LOOP_PH_BEGIN`, `A_LOOP_PH_BODY`, `LOOP_PH_END` VARCHAR2 parameters in signature of `ty_te.compile_...`. They denote the beginning of loop structure, the string that encloses internal template expression and the end of loop structure.
+**Remember, you can only process FOR and IF structures if you are working with compiled versions of template expressions.**
 
-_You can provide your own values for `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to one of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` plus neither of `a_ph_loop_begin`, `a_ph_loop_body` and `a_ph_loop_end` can be empty strings._
-
-####`<outer_loop_number>`
-You can define arbitrary number of loop structures within template expression but each of them can refer only to 9 "outer loops". Those "outer loop number" just selects one of 9 cursors to take substitution values from. And these cursors are passed as an optional arguments to versions of `pk_te.substitute` functions. 
-
-**Remember, you can only process loop structures if you are working with compiled versions of template expressions.**
-
-Those 9 cursor arguments of `pk_te.substitute` functions are of type sys_refcursor. In the PL/SQL code it's convenient to use `select into` statement when obtaining clob value from `pk_te.substitute`. Using it we can define cursor in place instead of declaring variable and opening cursor for some select.
+Those 9 cursor arguments of `pk_te.substitute` functions are of type sys_refcursor. In the PL/SQL code it's convenient to use `select into` statement when obtaining clob value from `pk_te.substitute`. Using it we can define cursor in place instead of declaring variable and opening cursor for some statement.
 ```plsql
   select pk_te.substitute( 
       v_te
@@ -327,30 +371,28 @@ Those 9 cursor arguments of `pk_te.substitute` functions are of type sys_refcurs
 ```
 Note that cursors in the example return either instances of `ty_m` if we target loop structure with named placeholders within it or instances of `ty_p` if loop structure has numbered placeholders.
 
-By default loop structure inherits the type of placeholders `compile` function is searching for. So if we compile template expression for named placeholders default loop structure placeholder type is 'named'. This behavior can be redefined with the help of `<loop_options_string>`.
-#### `<loop_options_string>` 
-`<loop_options_string>` is defined as
-```
-<loop_options_string> := [<concat_iterations_by>]|[<type_of_placeholder>]|[<a_ph_start>]|[<a_ph_end>]
-```
-All parts are optional (as denoted by enclosing in `[``]`).
+By default loop structure inherits the type of placeholders `compile` function is searching for. So if we compile template expression for named placeholders default loop structure placeholder type is 'named'. This behavior can be redefined with the help of filters or options.
+#### Filters (options)
+In FOR construct cursor number can be followed by number of filters (or options) separated by `|` character.
 
-- `<concat_iterations_by>` is a string that is inserted in between each individual cursor iteration substitution. So it acts as a second parameter of `listagg` Oracle function.
+Supported options are
+- `join( 'string' )` - given string is inserted in between each individual cursor iteration substitution. So it acts as a second parameter of `lis`tagg` Oracle function.
 > `\r`, `\n`, `\t` are special characters that are replaced with chr(13), chr(10), chr(9) accordingly. 
-- `<type_of_placeholder>` must be either `w` or `n`. `w` tells to search for named placeholders within `<loop_internal_template_expression>`, `n` - for numbered.
-- With `<a_ph_start>`,`<a_ph_end>` you can redefine corresponding `a_ph_start`, `a_ph_end` for `<loop_internal_template_expression>`.
+- `numbered` / `n` or `named` / `w - redefines default compilation type for inner template expression (see the 
+last FOR construct with cursor number 2 in the above example, it redefines the compilation type for it's internal template expression to be `numbered` with the help of `n` option )
+- `ph_start( 'string' )`, `ph_end( 'string' )` - redefine a_ph_start, a_ph_end for functions that will handle compilation of internal template expresiion.
 
-_Notice that loop structure for 2nd cursor in the above example is compiled for numbered placeholders. That was archived by setting `<type_of_placeholder>` option to `n.`_
+Options can have arbitrary ordering.
 
 # What else should you know?
-## Nested loops are supported
+## Nested control structures are supported
 Loops can be nested so the following template expression can be appropriately processed
 ```
 update {$table_name}
-set {%1%{$column_name} = -{$column_name}  /* all columns: {%1%{$column_name}%, %} */%, %} 
-where {%1%{$column_name} <> 0% or %}
-/* {%2%$1%-|n%} */
+set {%for cur:1 | join( ', ' ) %}{$column_name} = -{$column_name}  /* all columns: {%for cur:1 | join ( ', ' )%}{$column_name}{% endfor %}{% endfor %} 
 ``` 
+
+IF constructs can also be nested, also FOR constructs can be nested within IF constructs and vice vera.
 
 ## Invocation from SQL statements
 As `ty_p`, `ty_m` and `ty_te` are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
@@ -363,7 +405,7 @@ from all_objects, o
 where rownum < 10
 ```
 
-## Deciding between compiled ty_te and direct call
+## Deciding between compiled ty_te and a direct call
 Profiling shows that it's cost effective to use compiled instances of `ty_te` if you plan to reuse them 3 and more times during one invocation of PL/SQL logic.
 
 Consider using compiled instances of `ty_te` for some kind of template expressions caching mechanism if you are to implement one.
