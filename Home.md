@@ -30,7 +30,7 @@ So we can have varchar2 value `'String with {$template}'` and with the help of o
 You might wonder, how replacing one substring with another will help you getting your job done. Keep reading and the magic will reveal itself. But first there's a short talk about installation.
 
 # Installation
-Just download all files and run deploy_te.sql from the root directory.
+Just download all files and run `deploy_te.sql` from the `src` directory.
 
 UDTs and the packages are self contained, no additional dependencies. Only one sequence is created during deployment. You only have to have Resource role to deploy ora_te.
 
