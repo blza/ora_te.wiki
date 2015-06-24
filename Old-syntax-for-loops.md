@@ -1,6 +1,11 @@
-Excerpts from the old wiki
+# How to use old syntax
 
-# Working with loop structures
+Starting from version 1.0.3 compile functions that support old syntax for loops can be accessed trough syntax proxy `pk_te.old().compile_...` (instead of `ty_te.compile_...`).
+
+Read more about Syntax redefinition [here](https://github.com/blza/ora_te/wiki/Syntax-redefiniton).
+
+
+# Excerpts from the old wiki - Working with loop structures
 
 You may noticed `A_LOOP_PH_BEGIN VARCHAR2 := '{%', A_LOOP_PH_BODY VARCHAR2 := '%', A_LOOP_PH_END VARCHAR2 := '%}'` parameters in signature of `ty_te.compile_..._old` functions and some refcur parameters in `pk_te.substitue` functions. Now it's time to learn their meaning.
 
