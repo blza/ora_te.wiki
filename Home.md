@@ -17,6 +17,7 @@ Contents
   - [Invocation from SQL statements](https://github.com/blza/ora_te/wiki#invocation-from-sql-statements)
   - [Deciding between compiled ty_te and a direct call](https://github.com/blza/ora_te/wiki#deciding-between-compiled-ty_te-and-a-direct-call)
   - [Adding more sugar](https://github.com/blza/ora_te/wiki#adding-more-sugar)
+  - [Defining your own syntax](https://github.com/blza/ora_te/wiki#defining-your-own-syntax)
 
 ### Changelog
 The last version brings support for IF constructs and a new syntax for FOR constructs that replaces an old syntax of LOOP structures. If you were using loop structures or just wonder how the old syntax looked like read [Old syntax for loops](https://github.com/blza/ora_te/wiki/Old-syntax-for-loops).
@@ -32,7 +33,7 @@ You might wonder, how replacing one substring with another will help you getting
 # Installation
 Just download all files and run `deploy_te.sql` from the `src` directory.
 
-UDTs and the packages are self contained, no additional dependencies. Only one sequence is created during deployment. You only have to have Resource role to deploy ora_te.
+UDTs and packages are self contained, no additional dependencies. Only one sequence is created during deployment. You only have to have Resource role to deploy ora_te.
 
 #Using `ora_te`
 
@@ -65,7 +66,7 @@ As expected we will get `truncate table hr.employee@superdome` in the DBMS_OUTPU
 Let's break this example step by step.
 
 1. First we declare a variable of type `ty_te`. Nothing special here.
-2. Then we instantiate it using static function of it's own type `compile_numbered`, passing the string with numbered placeholders. During the call of `compile_numbered` given string is parsed and stored in the inner structures of `ty_te` instance ensuring that found placeholders can be effectively replaced with actual values later.
+2. Then we instantiate it using static function of it's own type `compile_numbered`, passing the string with numbered placeholders. During the call of `compile_numbered` given string is parsed and stored in inner structures of `ty_te` instance ensuring that found placeholders can be effectively replaced with actual values later.
 3. Next we substitute actual values contained in the build on the fly instance of `ty_p` calling `pk_te.subsitute` function.
 
 Pretty easy.
@@ -158,9 +159,9 @@ end;
 
 Compilation is good and efficient when you plan to reuse the same compiled template expression several times during the invocation of your application logic, say in a loop.
 
-Skipping compilation is good when you want to substitute the values instead of placeholders once in a while.
+Skipping compilation is good when you want to substitute values instead of placeholders once in a while.
 
-The drawback of skipping compilation is that direct `pk_te.substitute` calls do not support interpretation of internal loop structures (see [Working with FOR constructs](https://github.com/blza/ora_te/wiki#working-with-for-constructs)).
+The drawback of skipping compilation is that direct `pk_te.substitute` calls do not support interpretation of internal control structures (see [Working with IF constructs](https://github.com/blza/ora_te/wiki#working-with-if-constructs), [Working with FOR constructs](https://github.com/blza/ora_te/wiki#working-with-for-constructs)).
 
 ## Obtaining compiled template expressions
 
@@ -199,7 +200,7 @@ Check out [Syntax redefinition](https://github.com/blza/ora_te/wiki/Syntax-redef
 
 ## Substituting values
 
-In order to substitute actual values instead of placeholders you should call one of the overridden `substitute` functions from `pk_te` package.
+In order to substitute actual values instead of placeholders you should call one of overridden `substitute` functions from `pk_te` package.
 
 ```plsql
 function substitute( a_te in ty_te, a_numbered_replacements ty_p
@@ -225,7 +226,7 @@ _Plus passing `ty_m` in `pk_te.substitute` function is appropriate only if we ar
 
 You may noticed `a_constr_ph_begin varchar2 := '{%', a_constr_ph_end varchar2 := '%}'` parameters in signature of `ty_te.compile_...` functions and some refcur parameters in `pk_te.substitue` functions. 
 
-Let's start with `a_constr_ph_begin`, `a_constr_ph_end` and the corresponding values `{%`, `%}`. These char sequences are used to denote control structures within template expressions.
+Let's start with `a_constr_ph_begin`, `a_constr_ph_end` and corresponding values `{%`, `%}`. These char sequences are used to denote control structures within template expressions.
 
 > You can provide your own values for `a_const_ph_begin`, `a_const_ph_end` while compiling template expression. Note however that `a_ph_start`, `a_ph_end` might not be equal to `a_constr_ph_begin` or `a_const_ph_end` plus neither of `a_const_ph_begin` and `a_const_ph_end` can be empty strings.
 
@@ -377,7 +378,7 @@ In FOR construct cursor number can be followed by number of filters (or options)
 Supported options are
 - `join( 'string' )` - given string is inserted in between each individual cursor iteration substitution. So it acts as a second parameter of `lis`tagg` Oracle function.
 > `\r`, `\n`, `\t` are special characters that are replaced with chr(13), chr(10), chr(9) accordingly. 
-- `numbered` / `n` or `named` / `w - redefines default compilation type for inner template expression (see the 
+- `numbered` / `n` or `named` / `w` - redefines default compilation type for inner template expression (see the 
 last FOR construct with cursor number 2 in the above example, it redefines the compilation type for it's internal template expression to be `numbered` with the help of `n` option )
 - `ph_start( 'string' )`, `ph_end( 'string' )` - redefine a_ph_start, a_ph_end for functions that will handle compilation of internal template expresiion.
 
@@ -437,4 +438,6 @@ v_clob := pk_te.substitute(
 );
 ```
 
+## Defining your own syntax
+Check out [Syntax redefinition](https://github.com/blza/ora_te/wiki/Syntax-redefinition) if you want to use your own denotation of placeholders and control structures, or would like to use an alternative preinstalled syntax (Twig-Django).
 
