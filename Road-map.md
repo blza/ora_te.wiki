@@ -1,0 +1,3 @@
+1. Implement partial substitution, so the result of it will be another compiled template expression.
+2. Implement filters (in Twig terms) for uppercase, lowercase and init cap.
+3. Implement support of PL/SQL collections in addition to ty_p and ty_m UDSs in `substitute` functions.
