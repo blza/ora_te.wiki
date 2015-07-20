@@ -23,6 +23,8 @@ Contents
 The last version brings support for IF constructs and a new syntax for FOR constructs that replaces an old syntax of LOOP structures. If you were using loop structures or just wonder how the old syntax looked like read [Old syntax for loops](https://github.com/blza/ora_te/wiki/Old-syntax-for-loops).
 Old syntax is not deprecated and can be invoked using [Syntax redefinition](https://github.com/blza/ora_te/wiki/Syntax-redefinition).
 
+Those interested in future releases pleas check the [Road map](https://github.com/blza/ora_te/wiki/Road-map).
+
 # What is ora_te?
 `ora_te` is a PL/SQL project consisting of UDTs and packages that together enable one to work with templates inside varchar2 or clob varibles and literals the way one usually does in languages like PHP.
 
