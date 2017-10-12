@@ -394,7 +394,7 @@ update {$table_name}
 set {%for cur:1 | join( ', ' ) %}{$column_name} = -{$column_name}  /* all columns: {%for cur:1 | join ( ', ' )%}{$column_name}{% endfor %}{% endfor %} 
 ``` 
 
-IF constructs can also be nested, also FOR constructs can be nested within IF constructs and vice vera.
+IF constructs can also be nested, also FOR constructs can be nested within IF constructs and vice versa.
 
 ## Invocation from SQL statements
 As `ty_p`, `ty_m` and `ty_te` are SQL-level types, template expression compilation and invocation of substitute commands can be done from SQL statements
@@ -418,9 +418,7 @@ create or replace package body pk_tst as
   g_te ty_te;
   procedure efficient_reuse_of_te as 
   begin
-    if g_te is null then
-      g_te := ty_te.compile_numbered( 'Your large template $1' );
-    end if;
+    g_te := nvl( g_te, ty_te.compile_numbered( 'Your large template $1' ) );
     pk_te.substitute( g_te, ty_p( 'here' ) );
   end;
 end;
