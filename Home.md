@@ -15,7 +15,7 @@ Contents
 - [What else should you know?](https://github.com/blza/ora_te/wiki#what-else-should-you-know)
   - [Nested control structures are supported](https://github.com/blza/ora_te/wiki#nested-control-structures-are-supported)
   - [Invocation from SQL statements](https://github.com/blza/ora_te/wiki#invocation-from-sql-statements)
-  - [Deciding between compiled ty_te and a direct call](https://github.com/blza/ora_te/wiki#deciding-between-compiled-ty_te-and-a-direct-call)
+  - [Deciding between compiled ty_te and direct calls](https://github.com/blza/ora_te/wiki#deciding-between-compiled-ty_te-and-direct-calls)
   - [Adding more sugar](https://github.com/blza/ora_te/wiki#adding-more-sugar)
   - [Defining your own syntax](https://github.com/blza/ora_te/wiki#defining-your-own-syntax)
 
@@ -407,7 +407,7 @@ from all_objects, o
 where rownum < 10
 ```
 
-## Deciding between compiled ty_te and a direct call
+## Deciding between compiled ty_te and direct calls
 Profiling shows that it's cost effective to use compiled instances of `ty_te` if you plan to reuse them 3 and more times during one invocation of PL/SQL logic.
 
 Consider using compiled instances of `ty_te` for some kind of template expressions caching mechanism if you are to implement one.
